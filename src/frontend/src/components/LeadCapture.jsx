@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import './LeadCapture.css';
 import PrivacyPolicyDialog from './PrivacyPolicyDialog';
 import { trackEvent } from '../utils/tracking';
-import { getLandingAttribution } from '../utils/attribution';
+import { getFirstTouchFields, getLandingAttribution } from '../utils/attribution';
 import { assetPath } from '../assetPath';
 import { RebrandPhoneLink } from './RebrandContactActions';
 
@@ -44,6 +44,7 @@ const getTrackingFields = () => {
 
   return {
     ...getLandingAttribution(),
+    ...getFirstTouchFields(),
     user_agent: navigator.userAgent,
     submitted_at: new Date().toISOString()
   };

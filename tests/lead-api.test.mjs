@@ -114,3 +114,49 @@ test('provider failure never claims success or exposes provider details', async 
   assert.equal(response.body.ok, false);
   assert.doesNotMatch(response.body.message, /private provider detail/);
 });
+
+test('the email names where this visit and the first visit came from', async () => {
+  const { describeVisitSource } = await import('../src/frontend/api/leads.js');
+  assert.equal(describeVisitSource({ utm_source: 'ig', utm_medium: 'paid' }), '인스타그램 광고');
+  assert.equal(describeVisitSource({ utm_source: 'daangn', utm_medium: 'paid_social' }), '당근 광고');
+  assert.equal(describeVisitSource({ utm_source: 'instagram', utm_medium: 'profile' }), '인스타그램 프로필 링크');
+  assert.equal(describeVisitSource({ referrer: 'https://m.search.naver.com/search.naver?q=x' }), '네이버에서 링크로 들어옴 (광고 표시 없음)');
+  assert.match(describeVisitSource({}), /^직접 방문/);
+
+  configureFakeProvider();
+  let outbound;
+  globalThis.fetch.mock.mockImplementation(async (url, options) => {
+    outbound = JSON.parse(options.body);
+    return new Response(JSON.stringify({ id: 'offline-test-id' }), { status: 200 });
+  });
+
+  // 인스타 광고로 처음 왔다가 며칠 뒤 직접 들어와 신청한 경우
+  await request({
+    ...validLead,
+    landing_path: '/',
+    first_utm_source: 'ig',
+    first_utm_medium: 'paid',
+    first_landing_path: '/?utm_source=ig&utm_medium=paid',
+    first_referrer: 'https://instagram.com/',
+    first_seen_at: '2026-12-07T03:00:00Z',
+    visit_source: '위조 값',
+  });
+  assert.match(outbound.text, /이번 방문 경로: 직접 방문/);
+  assert.match(outbound.text, /처음 들어온 경로: 인스타그램 광고 \/ 2026-12-07 오후 12:00 \(한국 시간\)/);
+  assert.match(outbound.html, /처음 들어온 경로/);
+  assert.doesNotMatch(outbound.text, /위조 값/);
+
+  // 광고로 들어와 그 방문에서 바로 신청하면 처음 경로를 되풀이하지 않는다
+  await request({
+    ...validLead,
+    utm_source: 'daangn',
+    utm_medium: 'paid_social',
+    landing_path: '/?utm_source=daangn',
+    first_utm_source: 'daangn',
+    first_utm_medium: 'paid_social',
+    first_landing_path: '/?utm_source=daangn',
+    first_seen_at: '2026-12-11T03:00:00Z',
+  });
+  assert.match(outbound.text, /이번 방문 경로: 당근 광고/);
+  assert.doesNotMatch(outbound.text, /처음 들어온 경로/);
+});

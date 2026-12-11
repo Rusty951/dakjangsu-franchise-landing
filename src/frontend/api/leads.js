@@ -28,10 +28,19 @@ const textFields = [
   'landing_path',
   'referrer',
   'user_agent',
-  'submitted_at'
+  'submitted_at',
+  'first_utm_source',
+  'first_utm_medium',
+  'first_utm_campaign',
+  'first_utm_content',
+  'first_referrer',
+  'first_landing_path',
+  'first_seen_at'
 ];
 
 const optionalLabels = [
+  ['visit_source', '이번 방문 경로'],
+  ['first_visit_source', '처음 들어온 경로'],
   ['timeline', '창업 시기'],
   ['currentBusiness', '운영 형태'],
   ['preferredContactTime', '통화 가능 시간'],
@@ -46,6 +55,12 @@ const optionalLabels = [
   ['meta_ad_id', 'Meta ad ID'],
   ['landing_path', '랜딩 경로'],
   ['referrer', '이전 페이지'],
+  ['first_utm_source', '처음 방문 UTM source'],
+  ['first_utm_medium', '처음 방문 UTM medium'],
+  ['first_utm_campaign', '처음 방문 UTM campaign'],
+  ['first_utm_content', '처음 방문 UTM content'],
+  ['first_referrer', '처음 방문 이전 페이지'],
+  ['first_landing_path', '처음 방문 랜딩 경로'],
   ['submitted_at', '제출 시각']
 ];
 
@@ -73,6 +88,76 @@ export const formatKoreanTime = (value) => {
 };
 
 const displayValue = (key, value) => (key === 'submitted_at' ? formatKoreanTime(value) : value);
+
+const SOURCE_NAMES = {
+  ig: '인스타그램',
+  instagram: '인스타그램',
+  fb: '페이스북',
+  facebook: '페이스북',
+  th: '스레드',
+  threads: '스레드',
+  an: '메타 제휴 앱',
+  msg: '메신저',
+  daangn: '당근',
+  karrot: '당근',
+  youtube: '유튜브',
+  naver_blog: '네이버 블로그',
+  kakao: '카카오'
+};
+
+const REFERRER_NAMES = [
+  [/(^|\.)naver\.com$/, '네이버'],
+  [/(^|\.)google\./, '구글'],
+  [/(^|\.)daum\.net$/, '다음'],
+  [/(^|\.)kakao\.com$/, '카카오'],
+  [/(^|\.)instagram\.com$/, '인스타그램'],
+  [/(^|\.)facebook\.com$/, '페이스북'],
+  [/(^|\.)threads\.(net|com)$/, '스레드'],
+  [/(^|\.)daangn\.com$/, '당근'],
+  [/(^|\.)youtube\.com$/, '유튜브']
+];
+
+const referrerHost = (referrer) => {
+  try {
+    return new URL(referrer).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+
+// 본사가 UTM 값을 읽지 않아도 어디서 왔는지 한 줄로 알 수 있게 한다.
+export const describeVisitSource = ({ utm_source: source = '', utm_medium: medium = '', referrer = '' } = {}) => {
+  if (source) {
+    const name = SOURCE_NAMES[source.toLowerCase()] || source;
+    if (/paid|cpc|ads?$/i.test(medium)) return `${name} 광고`;
+    if (/profile|bio/i.test(medium)) return `${name} 프로필 링크`;
+    return medium ? `${name} (${medium})` : name;
+  }
+
+  const host = referrerHost(referrer);
+  if (host) {
+    const known = REFERRER_NAMES.find(([pattern]) => pattern.test(host));
+    return `${known ? known[1] : host}에서 링크로 들어옴 (광고 표시 없음)`;
+  }
+
+  return '직접 방문 (주소 입력, 즐겨찾기, 카톡 링크 등, 광고 표시 없음)';
+};
+
+const addVisitSources = (lead) => {
+  lead.visit_source = describeVisitSource(lead);
+
+  const sameAsThisVisit = lead.first_landing_path === lead.landing_path && lead.first_referrer === lead.referrer;
+
+  if ((lead.first_utm_source || lead.first_referrer) && !sameAsThisVisit) {
+    const firstSource = describeVisitSource({
+      utm_source: lead.first_utm_source,
+      utm_medium: lead.first_utm_medium,
+      referrer: lead.first_referrer
+    });
+    const firstDate = lead.first_seen_at ? ` / ${formatKoreanTime(lead.first_seen_at)}` : '';
+    lead.first_visit_source = `${firstSource}${firstDate}`;
+  }
+};
 
 const normalizePhone = (phone) => phone.replace(/[^\d]/g, '');
 
@@ -155,6 +240,7 @@ const normalizeLead = (body) => {
 
   lead.privacyConsent = body.privacyConsent === true;
   lead.phoneDigits = normalizePhone(lead.phone);
+  addVisitSources(lead);
 
   return lead;
 };

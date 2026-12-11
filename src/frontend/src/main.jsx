@@ -6,7 +6,7 @@ import { initGoogleAnalytics } from './utils/analytics.js'
 import { initMetaPixel } from './utils/metaPixel.js'
 import { initKarrotPixel } from './utils/karrotPixel.js'
 import { trackEvent } from './utils/tracking.js'
-import { getLandingAttribution } from './utils/attribution.js'
+import { getLandingAttribution, rememberFirstTouch } from './utils/attribution.js'
 
 const getPageViewEventData = () => {
   if (typeof window === 'undefined') {
@@ -25,6 +25,7 @@ const getPageViewEventData = () => {
 initGoogleAnalytics()
 initMetaPixel()
 initKarrotPixel()
+rememberFirstTouch()
 trackEvent('page_view', getPageViewEventData())
 
 const rootElement = document.getElementById('root')
