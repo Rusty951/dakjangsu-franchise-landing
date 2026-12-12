@@ -2,9 +2,9 @@
 
 - React 진입: `src/frontend/src/App.jsx`
 - 리브랜딩 페이지: `src/frontend/src/components/RebrandLanding.jsx`
-- 지원 이야기: `RebrandScrollStory.jsx`, `RebrandHeroOffer.jsx`
+- 지원 이야기와 첫 화면은 모바일 `RebrandScrollStory.jsx`, `RebrandHeroOffer.jsx`와 데스크톱 `DesktopRebrandStory.jsx`, `DesktopRebrandHeroOffer.jsx`에서 관리합니다. 계산 예시는 `utils/supportExample.mjs`를 따릅니다.
 - 첫 손동작: `JangsuHeroMotion.jsx`, `utils/heroGreeting.mjs`, `utils/heroGestureRenderer.js`
-- 매장 시안: `RebrandSpaces.jsx`
+- 현재 화면에서 제외한 매장 시안은 `RebrandSpaces.jsx`에 보존합니다.
 - 고객 리뷰와 시그니처 실사: `RebrandCustomerProof.jsx`, [리뷰 입력 근거](customer-reviews.md)
 - 점주 후기와 인터뷰 재생: `RebrandOwnerReviews.jsx`
 - FAQ: `RebrandClosing.jsx`

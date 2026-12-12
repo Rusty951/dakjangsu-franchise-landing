@@ -1,3 +1,1 @@
-# Agent Entry
-
-`AGENT.md`를 먼저 읽고 `docs/context/brief.md`에서 현재 프로젝트 기준을 확인합니다.
+[작업 지침](AGENT.md)에서 시작합니다.

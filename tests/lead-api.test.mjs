@@ -6,7 +6,7 @@ let requestId = 0;
 const validLead = { name: '검수용', phone: '010-0000-0000', region: '테스트지역', privacyConsent: true };
 
 beforeEach(t => {
-  const names = ['VITE_REVIEW_ONLY', 'RESEND_API_KEY', 'LEAD_TO_EMAIL', 'LEAD_FROM_EMAIL'];
+  const names = ['VITE_REVIEW_ONLY', 'RESEND_API_KEY', 'LEAD_TO_EMAIL', 'LEAD_FROM_EMAIL', 'LEAD_REPLY_TO_EMAIL', 'LEAD_EMAIL_SUBJECT_PREFIX'];
   const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
   names.forEach(name => delete process.env[name]);
   t.after(() => names.forEach(name => {
@@ -39,9 +39,11 @@ function configureFakeProvider() {
 test('review deployment refuses even a valid lead before contacting the provider', async () => {
   process.env.VITE_REVIEW_ONLY = 'true';
   configureFakeProvider();
-  const response = await request(validLead);
-  assert.equal(response.statusCode, 403);
-  assert.equal(response.body.ok, false);
+  for (const body of [validLead, '{']) {
+    const response = await request(body);
+    assert.equal(response.statusCode, 403);
+    assert.equal(response.body.ok, false);
+  }
   assert.equal(globalThis.fetch.mock.calls.length, 0);
 });
 

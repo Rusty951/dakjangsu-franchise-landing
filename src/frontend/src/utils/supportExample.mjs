@@ -1,4 +1,4 @@
-// Meeting scenario, in KRW 10,000 units. Commercial terms remain unconfirmed.
+// Meeting scenario, in KRW 10,000 units. Illustrative only. See RebrandClosing.jsx for eligibility.
 export const supportExample = {
   opening: 740,
   kitchen: 500,

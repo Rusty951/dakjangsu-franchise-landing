@@ -1,3 +1,1 @@
-# Agent Entry
-
-`AGENT.md`와 `docs/context/brief.md`를 기준으로 작업합니다.
+[작업 지침](AGENT.md)에서 시작합니다.

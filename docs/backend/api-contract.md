@@ -1,86 +1,21 @@
-# Lead API Contract
+# 상담 API
 
-## Endpoint
+`POST /api/leads`는 [함수](../../src/frontend/api/leads.js)에서 검증한 상담을 Resend로 보냅니다.\
+모든 응답은 `no-store`입니다. CRM이나 별도 기록 저장소는 연결하지 않습니다.
 
-`POST /api/leads`
+| 입력 | 조건 |
+| --- | --- |
+| `name`, `region` | 공백 정리 후 각각 두 글자 이상 |
+| `phone` | 숫자 기준 9~11자리 |
+| `privacyConsent` | 불리언 `true`만 허용 |
+| 선택 | `timeline`, `currentBusiness`, `preferredContactTime`, `message` |
 
-## Required Fields
+문자열은 필드당 최대 1,000자입니다. 이번 방문의 UTM, Meta 광고 ID, 경로, 유입처, 사용자 에이전트와 제출 시각, 첫 방문의 `first_*` 항목은 함수의 `textFields`를 따릅니다. 두 방문 경로가 같으면 메일에 한 번만 표시합니다.
 
-- `name`
-- `phone`
-- `region`
-- `privacyConsent`
+## 응답과 설정
 
-## Optional Fields
-
-- `timeline`
-- `currentBusiness`
-- `preferredContactTime`
-- `message`
-
-## Tracking Fields
-
-- `utm_source`
-- `utm_medium`
-- `utm_campaign`
-- `utm_content`
-- `utm_term`
-- `landing_path`
-- `referrer`
-- `user_agent`
-- `submitted_at`
-
-## Request Example
-
-```json
-{
-  "name": "홍길동",
-  "phone": "010-0000-0000",
-  "region": "천안",
-  "privacyConsent": true,
-  "timeline": "3개월 이내",
-  "currentBusiness": "직접 운영 예정",
-  "message": "기존 매장 전환 가능 여부가 궁금합니다.",
-  "utm_source": "instagram",
-  "utm_medium": "profile",
-  "utm_campaign": "franchise_landing"
-}
-```
-
-## Success Response
-
-```json
-{
-  "ok": true,
-  "message": "문의가 접수되었습니다. 담당자가 희망 지역과 창업 조건을 확인한 뒤 연락드리겠습니다."
-}
-```
-
-## Error Rules
-
-- Missing required fields: `400`.
-- Malformed JSON or a non-object body: `400`.
-- Invalid phone format: `400`.
-- Review-only deployment: `403`, without provider access.
-- Rate limit: `429`.
-- Internal failure: `500`, with safe user-facing message only.
-- Email provider failure: `502`, with the same safe message.
-
-## Implementation Notes
-
-- Normalize phone server-side.
-- Send the first notification through Resend email.
-- `LEAD_TO_EMAIL` can be changed from the test recipient to the client recipient without code changes.
-- Store leads in Google Sheets, Airtable, or a later CRM adapter if persistent lead history is required.
-- Keep all credentials in `.env.local`.
-- Separate storage failure from notification failure in logs.
-- The current rate limit is in-memory per server instance, not a distributed quota.
-- Run `npm test` for offline request/validation/provider-success/provider-failure checks. Provider calls are mocked; this is not an email-delivery test.
-
-## Environment
-
-- `RESEND_API_KEY`: Resend API key.
-- `LEAD_TO_EMAIL`: comma-separated recipient list.
-- `LEAD_FROM_EMAIL`: required sender identity.
-- `LEAD_EMAIL_SUBJECT_PREFIX`: optional subject prefix.
-- `VITE_REVIEW_ONLY=true`: required in both the build and function runtime of the client sample. The build opens the rebrand view by default, skips analytics, disables form submission and emits noindex HTML. The runtime rejects lead requests before reading or sending their contents. Deploy the sample with both `--build-env VITE_REVIEW_ONLY=true` and `--env VITE_REVIEW_ONLY=true`. Leave it unset or false for normal operation.
+- 검토 모드에서는 본문 처리와 발송 전에 POST를 403으로 거절합니다. OPTIONS는 204, 그 외 메서드는 405입니다.
+- 운영에서는 인스턴스별로 같은 IP의 POST를 60초에 5회까지 허용합니다. 잘못된 입력도 횟수에 포함하며 초과 시 429입니다.
+- JSON 객체, 필수값 또는 전화번호가 잘못되면 400입니다. 발송 성공은 200과 `{"ok":true,"message":"…"}`, 설정 오류는 500, 공급자 실패는 502입니다. 내부 오류 세부 정보는 응답에 싣지 않습니다.
+- 발송에는 `RESEND_API_KEY`, `LEAD_TO_EMAIL`(쉼표로 구분), `LEAD_FROM_EMAIL`이 필요합니다. `LEAD_REPLY_TO_EMAIL`과 `LEAD_EMAIL_SUBJECT_PREFIX`는 선택 사항입니다. 값은 로컬 또는 운영 환경에서만 관리합니다.
+- [검토 배포](../../README.md#배포)는 빌드와 함수 모두 `VITE_REVIEW_ONLY=true`입니다. 색인, 분석과 실제 접수를 막습니다. `npm test`는 [모의 요청](../../tests/lead-api.test.mjs)으로 검증합니다.
