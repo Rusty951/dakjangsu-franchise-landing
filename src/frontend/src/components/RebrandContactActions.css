@@ -34,39 +34,34 @@
   text-decoration: none;
   transition: background .18s ease, transform .18s ease;
 }
-.rebrand-page .consultation-phone > span { font-size: 14px; font-weight: 700; }
+.rebrand-page .consultation-phone > span { font-size: 15px; font-weight: 700; }
 .rebrand-page .consultation-phone > strong { font-size: clamp(30px, 3.3vw, 42px); }
 .rebrand-page .consultation-phone:hover { background: #ffe2c4; color: #241f1b; transform: translateY(-2px); }
 .rebrand-page .consultation-phone:focus-visible { outline: 3px solid #f3a077; outline-offset: 5px; }
-.rebrand-page .rebrand-kakao-float {
-  position: fixed;
-  right: max(8px, env(safe-area-inset-right, 0px));
-  top: calc(var(--rebrand-header-height) + 12px);
-  z-index: 25;
-  display: flex;
-  flex-direction: column;
+.rebrand-page .rebrand-header nav { display: flex; align-items: center; gap: 16px; }
+.rebrand-page .rebrand-header nav .rebrand-header-consult {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 1px;
-  width: 56px;
-  height: 56px;
-  border: 1px solid #241f1b12;
-  border-radius: 18px;
-  background: #fee500;
-  color: #241f1b;
-  box-shadow: 0 4px 18px #241f1b26;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 18px;
+  border-radius: 10px;
+  background: #b64826;
+  color: #fffaf3;
+  font: 800 16px/20px var(--font-sans);
+  letter-spacing: -.01em;
+  white-space: nowrap;
   text-decoration: none;
-  transition: transform .18s ease, box-shadow .18s ease;
+  transition: background .18s ease;
 }
-.rebrand-page .rebrand-kakao-float svg { width: 25px; height: 25px; fill: currentColor; }
-.rebrand-page .rebrand-kakao-float > span { font: 750 11px/1.2 var(--font-sans); }
-.rebrand-page .rebrand-kakao-float:hover { transform: translateY(-3px); box-shadow: 0 7px 22px #241f1b35; }
-.rebrand-page .rebrand-kakao-float:focus-visible { outline: 3px solid var(--rebrand-orange); outline-offset: 3px; }
-
+.rebrand-page .rebrand-header nav .rebrand-header-consult svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rebrand-page .rebrand-header nav .rebrand-header-consult__short { display: none; }
+.rebrand-page .rebrand-header nav .rebrand-header-consult:hover { background: #241f1b; color: #fffaf3; }
+.rebrand-page .rebrand-header nav .rebrand-header-consult:focus-visible { outline: 3px solid #241f1b; outline-offset: 3px; }
 @media (max-width: 1024px) {
   .rebrand-page { --rebrand-header-height: 56px; }
   .rebrand-page .rebrand-header { display: flex; flex-wrap: nowrap; gap: 12px; padding: 5px 20px; }
-  .rebrand-page .rebrand-header nav { flex-shrink: 0; gap: 0; }
+  .rebrand-page .rebrand-header nav { flex-shrink: 0; gap: 12px; }
   .rebrand-page .rebrand-header nav .rebrand-header-phone { display: inline-flex; }
 }
 @media (max-width: 700px) {
@@ -78,14 +73,31 @@
   .rebrand-page .rebrand-logo img { width: 100%; }
   .rebrand-page .rebrand-header nav .rebrand-header-phone { gap: 6px; }
   .rebrand-page .rebrand-header-phone > strong { font-size: clamp(15px, 4.4vw, 18px); }
-  .rebrand-page .rebrand-header-phone > span { padding-inline: 6px; font-size: 10px; }
+  .rebrand-page .rebrand-header-phone > span { display: none; }
+  .rebrand-page .rebrand-header nav { gap: 10px; }
+  .rebrand-page .rebrand-header nav .rebrand-header-consult { gap: 6px; padding: 0 12px 0 14px; font-size: 15px; }
+  .rebrand-page .rebrand-header nav .rebrand-header-consult svg { width: 16px; height: 16px; }
+  .rebrand-page .rebrand-header nav .rebrand-header-consult__long { display: none; }
+  .rebrand-page .rebrand-header nav .rebrand-header-consult__short { display: inline; }
+}
+@media (max-width: 380px) {
+  .rebrand-page .rebrand-logo { width: clamp(96px, 31vw, 118px); }
+  .rebrand-page .rebrand-header nav { gap: 8px; }
+  .rebrand-page .rebrand-header-phone > strong { font-size: 15px; }
+  .rebrand-page .rebrand-header nav .rebrand-header-consult { gap: 4px; padding: 0 10px 0 12px; }
+  .rebrand-page .rebrand-header nav .rebrand-header-consult svg { width: 14px; height: 14px; }
 }
 @media (max-width: 350px) {
+  .rebrand-page .rebrand-header nav .rebrand-header-consult svg { display: none; }
   .rebrand-page .consultation-phone { min-height: 72px; padding: 10px 16px; }
   .rebrand-page .consultation-phone > strong { font-size: 28px; }
   .rebrand-page .rebrand-header { gap: 8px; padding-inline: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rebrand-page .consultation-phone { transition: none; }
-  .rebrand-page .rebrand-kakao-float { transition: none; }
+  .rebrand-page .rebrand-header nav .rebrand-header-consult { transition: none; }
 }
+
+.rebrand-page .rebrand-kakao-text { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: inherit; font-size: 15px; font-weight: 600; line-height: 22px; text-decoration: underline; text-underline-offset: 3px; }
+.rebrand-page .rebrand-kakao-text:hover { color: #f3a077; }
+.rebrand-page #lead-form { scroll-margin-top: calc(var(--rebrand-header-height, 64px) + 12px); }

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { assetPath } from '../assetPath';
+import { trackEvent } from '../utils/tracking';
 import JangsuMotion from './JangsuMotion';
 import JangsuChapterMotion from './JangsuChapterMotion';
 import { chapterMotions } from '../utils/chapterMotion.mjs';
@@ -480,7 +481,7 @@ function ExistingRebrandScrollStory({ onConditionsClick }) {
               </div>}
               <p className="benefit-scene-note">{benefit.note}</p>
               {portrait && <PortraitCharacterSlot scene={index + 1} />}
-              <a className="story-cta" href="#rebrand-benefits" onClick={onConditionsClick}>
+              <a className="story-cta" href="#rebrand-benefits" onClick={() => onConditionsClick?.(benefit.id)}>
                 <span>지원 조건 확인하기 <span className="story-cta-icon" aria-hidden="true" /></span>
               </a>
             </div>
@@ -493,7 +494,7 @@ function ExistingRebrandScrollStory({ onConditionsClick }) {
             <div className="jangsu-invite-copy">
               <p>희망 지역과 받을 수 있는 지원을 확인해보세요.</p>
               {portrait && <PortraitCharacterSlot scene={6} />}
-              <a className="story-cta story-cta--primary" href="#lead-capture">
+              <a className="story-cta story-cta--primary" href="#lead-capture" onClick={() => trackEvent('click_consult_cta', { section: 'invite' })}>
                 <span>창업 상담하기 <span className="story-cta-icon" aria-hidden="true" /></span>
               </a>
             </div>

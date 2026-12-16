@@ -4,7 +4,7 @@ import PrivacyPolicyDialog from './PrivacyPolicyDialog';
 import { trackEvent } from '../utils/tracking';
 import { getFirstTouchFields, getLandingAttribution } from '../utils/attribution';
 import { assetPath } from '../assetPath';
-import { RebrandPhoneLink } from './RebrandContactActions';
+import { RebrandKakaoTextLink, RebrandPhoneLink } from './RebrandContactActions';
 
 const leadApiEndpoint = import.meta.env.VITE_LEAD_API_ENDPOINT || '/api/leads';
 
@@ -113,6 +113,7 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
   const formRef = useRef(null);
   const previewOnly = import.meta.env.VITE_REVIEW_ONLY === 'true';
   const hasTrackedStartRef = useRef(false);
+  const hasTrackedViewRef = useRef(false);
   const [isVisible, setIsVisible] = useState(false);
   const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState({});
@@ -130,6 +131,10 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsVisible(entry.isIntersecting);
+        if (entry.isIntersecting && !hasTrackedViewRef.current) {
+          hasTrackedViewRef.current = true;
+          trackEvent('lead_form_view', { section: 'lead_capture_form' });
+        }
       },
       { threshold: 0.26 }
     );
@@ -269,6 +274,7 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
             <>
               <span>점포가 없어도 상담할 수 있습니다.</span>
               <RebrandPhoneLink className="consultation-phone" label="창업 문의" section="rebrand_consultation" callout />
+              <RebrandKakaoTextLink section="rebrand_consultation" />
             </>
           ) : (
             <>
@@ -287,7 +293,7 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
         )}
       </div>
 
-      <div className="consultation-form-wrap" aria-label="닭장수 창업 상담 신청서">
+      <div className="consultation-form-wrap" id="lead-form" aria-label="닭장수 창업 상담 신청서">
         <form ref={formRef} className="consultation-form-card" onSubmit={handleSubmit} noValidate>
           <span className="consultation-note-clip" aria-hidden="true" />
           <div className="consultation-form-head">

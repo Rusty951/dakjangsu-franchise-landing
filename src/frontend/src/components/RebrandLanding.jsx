@@ -6,7 +6,8 @@ import PrivacyPolicyDialog from './PrivacyPolicyDialog';
 import { useEffect, useRef, useState } from 'react';
 import RebrandScrollStory from './RebrandScrollStory';
 import RebrandClosing from './RebrandClosing';
-import RebrandContactActions, { RebrandPhoneLink } from './RebrandContactActions';
+import { trackEvent } from '../utils/tracking';
+import { RebrandConsultLink, RebrandPhoneLink } from './RebrandContactActions';
 import { rebrandMetaEntries, rebrandShareMeta } from '../utils/rebrandShareMeta.mjs';
 import './RebrandRefinement.css';
 import './RebrandImpact.css';
@@ -29,7 +30,10 @@ import './RebrandCompactCopy.css';
 const RebrandLanding = ({ onKakaoClick, socialLinks }) => {
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const conditionsRef = useRef(null);
-  const openConditions = () => { if (conditionsRef.current) conditionsRef.current.open = true; };
+  const openConditions = (section) => {
+    trackEvent('click_conditions', { section: typeof section === 'string' ? section : 'unknown' });
+    if (conditionsRef.current) conditionsRef.current.open = true;
+  };
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -67,8 +71,9 @@ const RebrandLanding = ({ onKakaoClick, socialLinks }) => {
         <a href="#top" className="rebrand-logo" aria-label="닭장수후라이드 가맹 안내 첫 화면">
           <img src={assetPath('/rebrand/bi-warm-ink.png')} alt="닭장수후라이드 和" width="512" height="128" />
         </a>
-        <nav aria-label="창업 문의">
+        <nav aria-label="창업 문의와 상담 신청">
           <RebrandPhoneLink className="rebrand-header-phone" section="rebrand_header" />
+          <RebrandConsultLink />
         </nav>
       </header>
 
@@ -80,7 +85,6 @@ const RebrandLanding = ({ onKakaoClick, socialLinks }) => {
       </main>
 
       <SiteFooter socialLinks={socialLinks} onPrivacyClick={() => setIsPrivacyOpen(true)} />
-      <RebrandContactActions />
       {isPrivacyOpen && <PrivacyPolicyDialog onClose={() => setIsPrivacyOpen(false)} />}
     </div>
   );

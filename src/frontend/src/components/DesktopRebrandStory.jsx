@@ -101,7 +101,7 @@ function DesktopHero({ active, reducedMotion, onConditionsClick, replay = 0 }) {
     <div className="dks-hero-recruitment" inert={phase !== 'static'}>
       <figure className="dks-hero-character"><RebrandRecruitmentMotion replay={replay} active={active} reducedMotion={reducedMotion} delay={heroIntroTiming.characterStart} duration={1200} /></figure>
       <h1 tabIndex={-1}><span>닭장수가</span><span><strong>장사에 진심인</strong> 사장님을 원합니다.</span></h1>
-      <a className="dks-condition-button" href="#rebrand-benefits" onClick={onConditionsClick}>지원 조건 확인하기 <span aria-hidden="true">↗</span></a>
+      <a className="dks-condition-button" href="#rebrand-benefits" onClick={() => onConditionsClick?.('hero')}>지원 조건 확인하기 <span aria-hidden="true">↗</span></a>
     </div>
   </div>;
 }
@@ -136,7 +136,7 @@ function DesktopSupport({ offer, index, active, reducedMotion, onConditionsClick
         <p className="dks-support-amount">{offer.prefix && <span className="dks-amount-prefix">{offer.prefix}</span>}<b><SlotNumber key={replay} value={offer.amount} active={active && offer.kind !== 'growth'} reducedMotion={reducedMotion} delay={offer.kind === 'growth' ? 0 : 1} duration={offer.kind === 'growth' ? 1.6 : 1.06} /></b><span className="dks-unit">{offer.unit}</span></p>
         {offer.facts && <dl className="dks-facts" aria-label={offer.kind === 'growth' ? '월매출별 물류 크레딧 지원 기준' : `${chapters[index]} 지원 구성`}>{offer.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
         {offer.note && <p className="dks-support-note">{offer.note}</p>}
-        <a className="dks-condition-button" href="#rebrand-benefits" onClick={onConditionsClick}>지원 조건 확인하기 <span aria-hidden="true">↗</span></a>
+        <a className="dks-condition-button" href="#rebrand-benefits" onClick={() => onConditionsClick?.(offer.kind)}>지원 조건 확인하기 <span aria-hidden="true">↗</span></a>
       </div>
       {offer.kind === 'growth'
         ? <img className="dks-support-character" src={assetPath(offer.pose)} alt={`${chapters[index]} 지원을 안내하는 닭장수`} width="1122" height="1402" loading="lazy" />
