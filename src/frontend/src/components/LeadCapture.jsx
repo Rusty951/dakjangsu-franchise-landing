@@ -393,64 +393,70 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
               )}
             </label>
 
-            <label className="consultation-field" htmlFor="lead-timeline">
-              <span>창업 시기</span>
-              <select
-                id="lead-timeline"
-                name="timeline"
-                value={formData.timeline}
-                onChange={handleFieldChange}
-              >
-                <option value="">선택</option>
-                {timelineOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <details className="consultation-optional">
+              <summary>추가 정보 입력하기 (선택)</summary>
+              <p>창업 시기, 운영 형태, 통화 가능 시간, 남기실 말</p>
+              <div className="consultation-optional-fields">
+                <label className="consultation-field" htmlFor="lead-timeline">
+                  <span>창업 시기</span>
+                  <select
+                    id="lead-timeline"
+                    name="timeline"
+                    value={formData.timeline}
+                    onChange={handleFieldChange}
+                  >
+                    <option value="">선택</option>
+                    {timelineOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-            <label className="consultation-field" htmlFor="lead-current-business">
-              <span>운영 형태</span>
-              <select
-                id="lead-current-business"
-                name="currentBusiness"
-                value={formData.currentBusiness}
-                onChange={handleFieldChange}
-              >
-                <option value="">선택</option>
-                {operationOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <label className="consultation-field" htmlFor="lead-current-business">
+                  <span>운영 형태</span>
+                  <select
+                    id="lead-current-business"
+                    name="currentBusiness"
+                    value={formData.currentBusiness}
+                    onChange={handleFieldChange}
+                  >
+                    <option value="">선택</option>
+                    {operationOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-            <label className="consultation-field consultation-field--wide" htmlFor="lead-contact-time">
-              <span>통화 가능 시간</span>
-              <input
-                id="lead-contact-time"
-                name="preferredContactTime"
-                type="text"
-                placeholder="예: 평일 오후 2시 이후"
-                value={formData.preferredContactTime}
-                onChange={handleFieldChange}
-              />
-            </label>
+                <label className="consultation-field consultation-field--wide" htmlFor="lead-contact-time">
+                  <span>통화 가능 시간</span>
+                  <input
+                    id="lead-contact-time"
+                    name="preferredContactTime"
+                    type="text"
+                    placeholder="예: 평일 오후 2시 이후"
+                    value={formData.preferredContactTime}
+                    onChange={handleFieldChange}
+                  />
+                </label>
 
-            <label className="consultation-field consultation-field--wide" htmlFor="lead-message">
-              <span>남기실 말</span>
-              <textarea
-                id="lead-message"
-                name="message"
-                rows="3"
-                maxLength="300"
-                placeholder="궁금한 지역 조건이나 기존 매장 전환 여부를 남겨주세요."
-                value={formData.message}
-                onChange={handleFieldChange}
-              />
-            </label>
+                <label className="consultation-field consultation-field--wide" htmlFor="lead-message">
+                  <span>남기실 말</span>
+                  <textarea
+                    id="lead-message"
+                    name="message"
+                    rows="3"
+                    maxLength="300"
+                    placeholder="궁금한 지역 조건이나 기존 매장 전환 여부를 남겨주세요."
+                    value={formData.message}
+                    onChange={handleFieldChange}
+                  />
+                </label>
+              </div>
+            </details>
           </div>
 
           <div className={`consultation-consent ${errors.privacyConsent ? 'is-invalid' : ''}`}>

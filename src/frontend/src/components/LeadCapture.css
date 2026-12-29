@@ -264,6 +264,46 @@
   gap: 13px 14px;
 }
 
+.consultation-optional {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border: 1px solid #ddcfbc;
+  border-radius: 12px;
+  background: #fffaf3;
+}
+
+.consultation-optional > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px;
+  cursor: pointer;
+  color: #241f1b;
+  font-size: 15px;
+  font-weight: 750;
+  list-style: none;
+}
+
+.consultation-optional > summary::-webkit-details-marker { display: none; }
+.consultation-optional > summary::after { content: '＋'; font-size: 21px; color: #a74321; }
+.consultation-optional[open] > summary { padding-bottom: 6px; }
+.consultation-optional[open] > summary::after { content: '−'; }
+.consultation-form-card .consultation-optional > summary:focus-visible { outline-offset: -3px; border-radius: inherit; }
+
+.consultation-optional > p {
+  margin: 0 14px 13px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6e6256;
+}
+
+.consultation-optional-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 2px 12px 14px;
+}
+
 .consultation-field {
   display: grid;
   gap: 7px;
