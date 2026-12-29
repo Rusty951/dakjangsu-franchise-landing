@@ -1,3 +1,4 @@
+import { trackEvent } from '../utils/tracking';
 import './RebrandClosing.css';
 import RebrandOwnerReviews from './RebrandOwnerReviews';
 import RebrandCustomerProof from './RebrandCustomerProof';
@@ -49,6 +50,10 @@ export default function RebrandClosing({ conditionsRef }) {
             <li>프로모션 기간, 적용 대상과 최종 혜택은 본사 확인 및 가맹계약서와 특약서 기준.</li>
           </ul>
           <p className="rebrand-support-extra">기타 비용 기준: 계약이행보증금 0원, 가맹금 예치금 0원, 재계약비 0원.</p>
+          <a className="rebrand-support-consult" href="#lead-form"
+            onClick={() => trackEvent('click_consult_cta', { section: 'support_terms' })}>
+            내 매장에 적용되는 혜택 상담하기 <span aria-hidden="true">→</span>
+          </a>
         </div>
       </details>
     </section>

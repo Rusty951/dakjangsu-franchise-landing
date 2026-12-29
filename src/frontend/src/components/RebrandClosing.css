@@ -66,6 +66,24 @@
 .rebrand-support-content dd { margin: 0; }
 .rebrand-support-content ul { padding-left: 20px; }
 .rebrand-support-content li + li { margin-top: 8px; }
+.rebrand-page .rebrand-support-consult {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 380px;
+  min-height: 52px;
+  margin: 28px auto 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #a74321;
+  color: #fffaf3;
+  font: 750 clamp(14px, 4vw, 17px)/1.45 var(--font-sans);
+  text-align: center;
+  text-decoration: none;
+}
+.rebrand-page .rebrand-support-consult:hover { background: var(--rebrand-ink); }
+.rebrand-page .rebrand-support-consult:focus-visible { outline: 3px solid var(--rebrand-ink); outline-offset: 4px; }
 .rebrand-support-extra { padding-top: 24px; margin-top: 24px; }
 @media (max-width: 1000px) {
   .rebrand-menu-story-copy { padding-inline: 32px; }

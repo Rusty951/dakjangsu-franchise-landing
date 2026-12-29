@@ -13,6 +13,7 @@
  * - lead_form_submit
  * - lead_form_error
  * - lead_form_view (신청서 구역이 처음 화면에 보임)
+ * - lead_form_field_view (성함 입력칸이 화면에 절반 이상 보인 첫 순간)
  * - click_conditions (지원 조건 확인하기, section: hero, opening, kitchen, growth 등)
  * - click_consult_header (헤더의 상담 신청 버튼)
  * - click_consult_cta (창업 상담하기 버튼)

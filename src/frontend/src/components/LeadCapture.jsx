@@ -144,6 +144,30 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
     return () => observer.disconnect();
   }, []);
 
+  // Keep the historical section view separate from exposure of the first field.
+  useEffect(() => {
+    const field = formRef.current?.elements.namedItem('name');
+    if (!field || !window.IntersectionObserver) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.5 || document.hidden) return;
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', observeField);
+      trackEvent('lead_form_field_view', { section: 'lead_capture_form' });
+    }, { threshold: 0.5 });
+
+    function observeField() {
+      observer.disconnect();
+      if (!document.hidden) observer.observe(field);
+    }
+    observeField();
+    document.addEventListener('visibilitychange', observeField);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', observeField);
+    };
+  }, []);
+
   const trackFormStart = () => {
     if (previewOnly || hasTrackedStartRef.current) {
       return;
