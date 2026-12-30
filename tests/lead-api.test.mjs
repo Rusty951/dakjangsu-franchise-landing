@@ -171,7 +171,7 @@ test('SMS is optional, explicit and recorded using server time only', async () =
     return Response.json({ id: 'offline-test-id' });
   });
   const now = Date.now();
-  for (const [smsConsent, smsTermsVersion] of [[undefined], [false], ['true'], [true], [true, 2]]) {
+  for (const [smsConsent, smsTermsVersion] of [[undefined], [false], ['true'], [true], [true, 2], [true, 3]]) {
     const response = await request({ ...validLead, smsConsent, smsTermsVersion, allConsent: true, smsExpiresAt: 'fake', submitted_at: '2000-01-01' });
     assert.equal(response.statusCode, 200);
     for (const body of [mail.text, mail.html]) {
@@ -181,12 +181,20 @@ test('SMS is optional, explicit and recorded using server time only', async () =
     }
     assert.equal(response.body.message.includes('수신 동의가'), smsConsent === true);
     if (smsConsent === true) {
-      const { formatKoreanTime } = await import('../src/frontend/api/leads.js');
-      for (const offset of [0, 30 * 86400000]) {
+      const { formatKoreanTime, smsYearEnd } = await import('../src/frontend/api/leads.js');
+      for (const offset of [0, smsTermsVersion === 3 ? smsYearEnd(now) - now : 30 * 86400000]) {
         assert.ok([now, Date.now()].some(t => mail.text.includes(formatKoreanTime(t + offset))));
       }
     }
   }
   assert.equal((await request({ ...validLead, smsConsent: true, privacyConsent: false })).statusCode, 400);
-  assert.equal(globalThis.fetch.mock.calls.length, 5);
+  assert.equal(globalThis.fetch.mock.calls.length, 6);
+});
+
+test('SMS annual term follows Korean dates across leap day', async () => {
+  const { smsYearEnd } = await import('../src/frontend/api/leads.js');
+  for (const [start, end] of [['2027-03-01', '2028-03-01'], ['2028-02-29', '2029-02-28']]) {
+    const time = 'T00:15:00+09:00';
+    assert.equal(smsYearEnd(Date.parse(start + time)), Date.parse(end + time));
+  }
 });

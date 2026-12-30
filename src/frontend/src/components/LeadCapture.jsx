@@ -83,7 +83,7 @@ const buildLeadPayload = (formData) => {
     region: formData.region.trim(),
     privacyConsent: formData.privacyConsent,
     smsConsent: formData.smsConsent,
-    smsTermsVersion: 2,
+    smsTermsVersion: 3,
     ...getTrackingFields()
   };
 
@@ -536,10 +536,10 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
               </button>
             </div>
             <p id="lead-sms-info">
-              창업 비용과 매장 운영 사례 등을 <strong>30일간 광고성 문자</strong>로 받아보실 수 있습니다.
+              창업 비용과 매장 운영 사례 등을 <strong>최대 1년간 광고성 문자</strong>로 받아보실 수 있습니다.
             </p>
             <p id="lead-sms-details" hidden={!showSmsDetails}>
-              주식회사 주완푸드는 창업 자료 및 가맹 혜택 안내를 위해 휴대전화번호를 동의일부터 30일간 보유하고 이용합니다.
+              주식회사 주완푸드는 창업 자료 및 가맹 혜택 안내를 위해 휴대전화번호를 동의일부터 최대 1년간 보유하고 이용합니다.
               동의하지 않아도 상담을 신청할 수 있습니다. 1588-2287로 동의를 철회하면 즉시 문자 안내를 중단합니다.
             </p>
           </div>

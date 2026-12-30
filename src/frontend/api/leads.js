@@ -235,6 +235,14 @@ const readJsonBody = async (request) => {
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 };
 
+export function smsYearEnd(timestamp) {
+  const korea = new Date(+timestamp + 9 * 3600000);
+  const month = korea.getUTCMonth();
+  korea.setUTCFullYear(korea.getUTCFullYear() + 1);
+  if (korea.getUTCMonth() !== month) korea.setUTCDate(0);
+  return +korea - 9 * 3600000;
+}
+
 const normalizeLead = (body) => {
   const lead = {};
 
@@ -248,9 +256,10 @@ const normalizeLead = (body) => {
   lead.smsDecision = lead.smsConsent ? '동의' : '미동의';
   lead.smsRecordedAt = formatKoreanTime(receivedAt);
   if (lead.smsConsent) {
-    lead.smsExpiresAt = formatKoreanTime(receivedAt + 30 * 86400000);
-    const version = body.smsTermsVersion === 2 ? 'SMS-v2' : 'SMS-v1';
-    lead.smsTerms = version + ' / 주식회사 주완푸드 / 닭장수후라이드 창업 자료 및 가맹 혜택 / 30일 이내, 철회 시 즉시 중단';
+    const annual = body.smsTermsVersion === 3;
+    lead.smsExpiresAt = formatKoreanTime(annual ? smsYearEnd(receivedAt) : receivedAt + 30 * 86400000);
+    const version = annual ? 'SMS-v3' : body.smsTermsVersion === 2 ? 'SMS-v2' : 'SMS-v1';
+    lead.smsTerms = version + ' / 주식회사 주완푸드 / 닭장수후라이드 창업 자료 및 가맹 혜택 / ' + (annual ? '1년' : '30일') + ' 이내, 철회 시 즉시 중단';
   }
   lead.phoneDigits = normalizePhone(lead.phone);
   addVisitSources(lead);
