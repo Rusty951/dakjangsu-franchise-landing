@@ -256,9 +256,9 @@ const normalizeLead = (body) => {
   lead.smsDecision = lead.smsConsent ? '동의' : '미동의';
   lead.smsRecordedAt = formatKoreanTime(receivedAt);
   if (lead.smsConsent) {
-    const annual = body.smsTermsVersion === 3;
+    const annual = [3, 4].includes(body.smsTermsVersion);
     lead.smsExpiresAt = formatKoreanTime(annual ? smsYearEnd(receivedAt) : receivedAt + 30 * 86400000);
-    const version = annual ? 'SMS-v3' : body.smsTermsVersion === 2 ? 'SMS-v2' : 'SMS-v1';
+    const version = body.smsTermsVersion === 4 ? 'SMS-v4' : annual ? 'SMS-v3' : body.smsTermsVersion === 2 ? 'SMS-v2' : 'SMS-v1';
     lead.smsTerms = version + ' / 주식회사 주완푸드 / 닭장수후라이드 창업 자료 및 가맹 혜택 / ' + (annual ? '1년' : '30일') + ' 이내, 철회 시 즉시 중단';
   }
   lead.phoneDigits = normalizePhone(lead.phone);

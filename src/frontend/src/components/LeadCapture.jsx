@@ -8,33 +8,21 @@ import { RebrandKakaoTextLink, RebrandPhoneLink } from './RebrandContactActions'
 
 const leadApiEndpoint = import.meta.env.VITE_LEAD_API_ENDPOINT || '/api/leads';
 
+const choices = [
+  ['timeline', '창업 예정 시기', ['3개월 이내', '6개월 이내', '상담 후 결정']],
+  ['preferredContactTime', '통화하기 편한 시간', ['오전', '오후', '저녁', '언제든지']]
+];
+
 const initialFormData = {
+  timeline: '',
+  preferredContactTime: '',
   name: '',
   phone: '',
   region: '',
-  timeline: '',
-  currentBusiness: '',
-  preferredContactTime: '',
   message: '',
   privacyConsent: false,
   smsConsent: false
 };
-
-const timelineOptions = [
-  '상담 후 결정',
-  '3개월 이내',
-  '6개월 이내',
-  '올해 안',
-  '기존 매장 전환 검토'
-];
-
-const operationOptions = [
-  '직접 운영 예정',
-  '부부/가족 운영',
-  '직원 운영 검토',
-  '기존 매장 전환',
-  '상담 후 결정'
-];
 
 const getTrackingFields = () => {
   if (typeof window === 'undefined') {
@@ -58,7 +46,7 @@ const validateForm = (formData) => {
   const phoneDigits = normalizePhone(formData.phone);
 
   if (formData.name.trim().length < 2) {
-    nextErrors.name = '성함을 2자 이상 입력해 주세요.';
+    nextErrors.name = '이름을 2자 이상 입력해 주세요.';
   }
 
   if (phoneDigits.length < 9 || phoneDigits.length > 11) {
@@ -83,16 +71,13 @@ const buildLeadPayload = (formData) => {
     region: formData.region.trim(),
     privacyConsent: formData.privacyConsent,
     smsConsent: formData.smsConsent,
-    smsTermsVersion: 3,
+    smsTermsVersion: 4,
     ...getTrackingFields()
   };
 
-  ['timeline', 'currentBusiness', 'preferredContactTime', 'message'].forEach((key) => {
-    const value = formData[key].trim();
-    if (value) {
-      payload[key] = value;
-    }
-  });
+  for (const key of ['timeline', 'preferredContactTime', 'message']) {
+    if (formData[key].trim()) payload[key] = formData[key].trim();
+  }
 
   return payload;
 };
@@ -262,8 +247,7 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
     setStatusMessage('');
     trackEvent('lead_form_submit', {
       section: 'lead_capture_form',
-      region: payload.region,
-      timeline: payload.timeline || ''
+      region: payload.region
     });
 
     try {
@@ -350,7 +334,7 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
 
           <div className="consultation-form-grid">
             <label className="consultation-field" htmlFor="lead-name">
-              <span>성함 <em>필수</em></span>
+              <span>이름 <em>필수</em></span>
               <input
                 id="lead-name"
                 name="name"
@@ -412,69 +396,36 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
               )}
             </label>
 
-            <details className="consultation-optional">
-              <summary>추가 정보 입력하기 (선택)</summary>
-              <p>창업 시기, 운영 형태, 통화 가능 시간, 남기실 말</p>
-              <div className="consultation-optional-fields">
-                <label className="consultation-field" htmlFor="lead-timeline">
-                  <span>창업 시기</span>
-                  <select
-                    id="lead-timeline"
-                    name="timeline"
-                    value={formData.timeline}
-                    onChange={handleFieldChange}
-                  >
-                    <option value="">선택</option>
-                    {timelineOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="consultation-field" htmlFor="lead-current-business">
-                  <span>운영 형태</span>
-                  <select
-                    id="lead-current-business"
-                    name="currentBusiness"
-                    value={formData.currentBusiness}
-                    onChange={handleFieldChange}
-                  >
-                    <option value="">선택</option>
-                    {operationOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="consultation-field consultation-field--wide" htmlFor="lead-contact-time">
-                  <span>통화 가능 시간</span>
-                  <input
-                    id="lead-contact-time"
-                    name="preferredContactTime"
-                    type="text"
-                    placeholder="예: 평일 오후 2시 이후"
-                    value={formData.preferredContactTime}
-                    onChange={handleFieldChange}
-                  />
-                </label>
-
-                <label className="consultation-field consultation-field--wide" htmlFor="lead-message">
-                  <span>남기실 말</span>
-                  <textarea
-                    id="lead-message"
-                    name="message"
-                    rows="3"
-                    maxLength="300"
-                    placeholder="궁금한 지역 조건이나 기존 매장 전환 여부를 남겨주세요."
-                    value={formData.message}
-                    onChange={handleFieldChange}
-                  />
-                </label>
+            {choices.map(([key, title, options]) => (
+              <div className="consultation-field--wide" key={key} role="group" aria-label={title}>
+                <span className="choice-title">{title} (선택)</span>
+                <div className="dj-picks">
+                  {options.map(option => (
+                    <button
+                      type="button"
+                      key={option}
+                      aria-pressed={formData[key] === option}
+                      onClick={() => setFormData(prev => ({
+                        ...prev, [key]: prev[key] === option ? '' : option
+                      }))}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
               </div>
+            ))}
+            <details className="dj-note consultation-field consultation-field--wide">
+              <summary>문의사항 남기기 (선택)</summary>
+              <textarea
+                aria-label="문의사항"
+                id="lead-message"
+                name="message"
+                rows="2"
+                maxLength="300"
+                value={formData.message}
+                onChange={handleFieldChange}
+              />
             </details>
           </div>
 
@@ -522,7 +473,7 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
                   onChange={handleFieldChange}
                   aria-describedby="lead-sms-info"
                 />
-                <span>[선택] 창업 자료 및 가맹 혜택 문자 받기</span>
+                <span>[선택] 광고 및 마케팅 정보 수신 동의</span>
               </label>
               <button
                 className="consultation-privacy-link"
@@ -536,7 +487,7 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
               </button>
             </div>
             <p id="lead-sms-info">
-              창업 비용과 매장 운영 사례 등을 <strong>최대 1년간 광고성 문자</strong>로 받아보실 수 있습니다.
+              창업 비용과 매장 운영 사례, 가맹 혜택을 문자로 알려드립니다.
             </p>
             <p id="lead-sms-details" hidden={!showSmsDetails}>
               주식회사 주완푸드는 창업 자료 및 가맹 혜택 안내를 위해 휴대전화번호를 동의일부터 최대 1년간 보유하고 이용합니다.
