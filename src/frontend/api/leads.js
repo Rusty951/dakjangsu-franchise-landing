@@ -39,6 +39,10 @@ const textFields = [
 ];
 
 const optionalLabels = [
+  ['smsDecision', '광고성 문자 수신'],
+  ['smsRecordedAt', '문자 동의 여부 접수 시각'],
+  ['smsExpiresAt', '문자 이용 만료 시각'],
+  ['smsTerms', '문자 동의 문안'],
   ['visit_source', '이번 방문 경로'],
   ['first_visit_source', '처음 들어온 경로'],
   ['timeline', '창업 시기'],
@@ -239,6 +243,14 @@ const normalizeLead = (body) => {
   });
 
   lead.privacyConsent = body.privacyConsent === true;
+  const receivedAt = Date.now();
+  lead.smsConsent = body.smsConsent === true;
+  lead.smsDecision = lead.smsConsent ? '동의' : '미동의';
+  lead.smsRecordedAt = formatKoreanTime(receivedAt);
+  if (lead.smsConsent) {
+    lead.smsExpiresAt = formatKoreanTime(receivedAt + 30 * 86400000);
+    lead.smsTerms = 'SMS-v1 / 주식회사 주완푸드 / 닭장수후라이드 창업 자료 및 가맹 혜택 / 30일 이내, 철회 시 즉시 중단';
+  }
   lead.phoneDigits = normalizePhone(lead.phone);
   addVisitSources(lead);
 
@@ -403,7 +415,10 @@ export default async function handler(request, response) {
     }
 
     await sendLeadEmail(lead);
-    sendJson(response, 200, { ok: true, message: SUCCESS_MESSAGE });
+    const message = lead.smsConsent
+      ? `${SUCCESS_MESSAGE} 주식회사 주완푸드의 광고성 문자 수신 동의가 ${lead.smsRecordedAt}에 등록되었습니다. ${lead.smsExpiresAt}까지 유효하며 1588-2287로 언제든 철회할 수 있습니다.`
+      : SUCCESS_MESSAGE;
+    sendJson(response, 200, { ok: true, message });
   } catch (error) {
     const statusCode = error?.statusCode || (error instanceof SyntaxError ? 400 : 500);
     const message = error instanceof SyntaxError ? '요청 형식을 확인해 주세요.' : SAFE_ERROR_MESSAGE;

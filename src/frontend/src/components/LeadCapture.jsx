@@ -16,7 +16,8 @@ const initialFormData = {
   currentBusiness: '',
   preferredContactTime: '',
   message: '',
-  privacyConsent: false
+  privacyConsent: false,
+  smsConsent: false
 };
 
 const timelineOptions = [
@@ -81,6 +82,7 @@ const buildLeadPayload = (formData) => {
     phone: formData.phone.trim(),
     region: formData.region.trim(),
     privacyConsent: formData.privacyConsent,
+    smsConsent: formData.smsConsent,
     ...getTrackingFields()
   };
 
@@ -471,13 +473,34 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
                 aria-invalid={Boolean(errors.privacyConsent)}
                 aria-describedby={errors.privacyConsent ? 'lead-consent-error' : undefined}
               />
-              <span>개인정보 수집 및 이용에 동의합니다.</span>
+              <span>[필수] 개인정보 수집 및 이용에 동의합니다.</span>
             </label>
             <button className="consultation-privacy-link" type="button" onClick={handlePrivacyOpen}>
               개인정보 처리방침 보기
             </button>
           </div>
           {errors.privacyConsent && <small id="lead-consent-error" className="consultation-field-error">{errors.privacyConsent}</small>}
+
+          <div className="consultation-consent consultation-sms">
+            <label className="consultation-consent-check" htmlFor="lead-sms-consent">
+              <input
+                id="lead-sms-consent"
+                name="smsConsent"
+                type="checkbox"
+                checked={formData.smsConsent}
+                onChange={handleFieldChange}
+                aria-describedby="lead-sms-info"
+              />
+              <span>[선택] 창업 안내를 위한 휴대전화번호 이용 및 광고성 문자 수신에 동의합니다.</span>
+            </label>
+            <p id="lead-sms-info">
+              주식회사 주완푸드가 닭장수후라이드 창업 자료와 가맹 혜택을 문자로 보냅니다. 휴대전화번호는 이 목적으로 <strong>동의일부터 30일간</strong> 보유하고 이용하며 철회 시 즉시 중단합니다.
+              <br />
+              동의하지 않아도 상담을 신청할 수 있습니다.
+              <br />
+              수신 동의 철회 1588-2287
+            </p>
+          </div>
 
           <button className="consultation-submit" type="submit" disabled={status === 'submitting'}>
             <span>{status === 'submitting' ? '문의 접수 중' : previewOnly ? '입력 내용 확인하기' : rebrandCopy ? '창업 상담 신청하기' : '상담 문의 남기기'}</span>

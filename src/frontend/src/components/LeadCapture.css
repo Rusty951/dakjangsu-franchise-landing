@@ -1130,3 +1130,20 @@
     transform: scale(0.74) rotate(32deg);
   }
 }
+
+.consultation-consent.consultation-sms {
+  display: block;
+  padding-top: 0;
+}
+
+.consultation-sms p {
+  margin: 6px 0 0 32px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #584a41;
+  font-weight: 400;
+}
+
+.consultation-sms strong {
+  white-space: nowrap;
+}
