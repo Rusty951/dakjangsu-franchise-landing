@@ -249,7 +249,8 @@ const normalizeLead = (body) => {
   lead.smsRecordedAt = formatKoreanTime(receivedAt);
   if (lead.smsConsent) {
     lead.smsExpiresAt = formatKoreanTime(receivedAt + 30 * 86400000);
-    lead.smsTerms = 'SMS-v1 / 주식회사 주완푸드 / 닭장수후라이드 창업 자료 및 가맹 혜택 / 30일 이내, 철회 시 즉시 중단';
+    const version = body.smsTermsVersion === 2 ? 'SMS-v2' : 'SMS-v1';
+    lead.smsTerms = version + ' / 주식회사 주완푸드 / 닭장수후라이드 창업 자료 및 가맹 혜택 / 30일 이내, 철회 시 즉시 중단';
   }
   lead.phoneDigits = normalizePhone(lead.phone);
   addVisitSources(lead);

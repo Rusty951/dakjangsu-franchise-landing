@@ -171,11 +171,11 @@ test('SMS is optional, explicit and recorded using server time only', async () =
     return Response.json({ id: 'offline-test-id' });
   });
   const now = Date.now();
-  for (const smsConsent of [undefined, false, 'true', true]) {
-    const response = await request({ ...validLead, smsConsent, smsExpiresAt: 'fake', submitted_at: '2000-01-01' });
+  for (const [smsConsent, smsTermsVersion] of [[undefined], [false], ['true'], [true], [true, 2]]) {
+    const response = await request({ ...validLead, smsConsent, smsTermsVersion, allConsent: true, smsExpiresAt: 'fake', submitted_at: '2000-01-01' });
     assert.equal(response.statusCode, 200);
     for (const body of [mail.text, mail.html]) {
-      assert.ok(body.includes(smsConsent === true ? 'SMS-v1' : '미동의'));
+      assert.ok(body.includes(smsConsent === true ? `SMS-v${smsTermsVersion || 1}` : '미동의'));
       assert.equal(body.includes('문자 이용 만료 시각'), smsConsent === true);
       assert.ok(!body.includes('fake'));
     }
@@ -188,5 +188,5 @@ test('SMS is optional, explicit and recorded using server time only', async () =
     }
   }
   assert.equal((await request({ ...validLead, smsConsent: true, privacyConsent: false })).statusCode, 400);
-  assert.equal(globalThis.fetch.mock.calls.length, 4);
+  assert.equal(globalThis.fetch.mock.calls.length, 5);
 });

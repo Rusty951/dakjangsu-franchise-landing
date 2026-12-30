@@ -83,6 +83,7 @@ const buildLeadPayload = (formData) => {
     region: formData.region.trim(),
     privacyConsent: formData.privacyConsent,
     smsConsent: formData.smsConsent,
+    smsTermsVersion: 2,
     ...getTrackingFields()
   };
 
@@ -118,6 +119,14 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
   const hasTrackedViewRef = useRef(false);
   const [isVisible, setIsVisible] = useState(false);
   const [formData, setFormData] = useState(initialFormData);
+  const allConsentRef = useRef(null);
+  const allConsented = formData.privacyConsent && formData.smsConsent;
+  const [showSmsDetails, setShowSmsDetails] = useState(false);
+
+  useEffect(() => {
+    allConsentRef.current.indeterminate = formData.privacyConsent !== formData.smsConsent;
+  }, [formData.privacyConsent, formData.smsConsent]);
+
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle');
   const [statusMessage, setStatusMessage] = useState('');
@@ -199,6 +208,13 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
     });
   };
 
+  const handleAllConsent = (event) => {
+    trackFormStart();
+    const { checked } = event.target;
+    setFormData(current => ({ ...current, privacyConsent: checked, smsConsent: checked }));
+    if (checked) setErrors(current => ({ ...current, privacyConsent: undefined }));
+  };
+
   const handleKakaoClick = () => {
     trackEvent('click_kakao', { section: 'lead_capture_footer' });
     if (onKakaoClick) {
@@ -266,6 +282,7 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
       }
 
       setFormData(initialFormData);
+      setShowSmsDetails(false);
       setErrors({});
       setStatus('success');
       setStatusMessage(
@@ -461,44 +478,69 @@ const LeadCapture = ({ onKakaoClick, rebrandCopy = false, hideKakao = false }) =
             </details>
           </div>
 
-          <div className={`consultation-consent ${errors.privacyConsent ? 'is-invalid' : ''}`}>
-            <label className="consultation-consent-check" htmlFor="lead-privacy-consent">
-              <input
-                id="lead-privacy-consent"
-                name="privacyConsent"
-                required
-                type="checkbox"
-                checked={formData.privacyConsent}
-                onChange={handleFieldChange}
-                aria-invalid={Boolean(errors.privacyConsent)}
-                aria-describedby={errors.privacyConsent ? 'lead-consent-error' : undefined}
-              />
-              <span>[필수] 개인정보 수집 및 이용에 동의합니다.</span>
-            </label>
-            <button className="consultation-privacy-link" type="button" onClick={handlePrivacyOpen}>
-              개인정보 처리방침 보기
-            </button>
-          </div>
-          {errors.privacyConsent && <small id="lead-consent-error" className="consultation-field-error">{errors.privacyConsent}</small>}
+          <div className="consent-options">
+            <div className="consultation-consent">
+              <label className="consultation-consent-check consent-all">
+                <input
+                  ref={allConsentRef}
+                  id="lead-all-consent"
+                  type="checkbox"
+                  checked={allConsented}
+                  onChange={handleAllConsent}
+                />
+                <span><strong>전체 동의하기</strong> (선택 항목 포함)</span>
+              </label>
+            </div>
 
-          <div className="consultation-consent consultation-sms">
-            <label className="consultation-consent-check" htmlFor="lead-sms-consent">
-              <input
-                id="lead-sms-consent"
-                name="smsConsent"
-                type="checkbox"
-                checked={formData.smsConsent}
-                onChange={handleFieldChange}
-                aria-describedby="lead-sms-info"
-              />
-              <span>[선택] 창업 안내를 위한 휴대전화번호 이용 및 광고성 문자 수신에 동의합니다.</span>
-            </label>
+            <div className={`consultation-consent consent-row ${errors.privacyConsent ? 'is-invalid' : ''}`}>
+              <label className="consultation-consent-check" htmlFor="lead-privacy-consent">
+                <input
+                  id="lead-privacy-consent"
+                  name="privacyConsent"
+                  required
+                  type="checkbox"
+                  checked={formData.privacyConsent}
+                  onChange={handleFieldChange}
+                  aria-invalid={Boolean(errors.privacyConsent)}
+                  aria-describedby={errors.privacyConsent ? 'lead-consent-error' : undefined}
+                />
+                <span>[필수] 개인정보 수집 및 이용 동의</span>
+              </label>
+              <button className="consultation-privacy-link" type="button" onClick={handlePrivacyOpen} aria-label="개인정보 처리방침 보기">
+                보기
+              </button>
+            </div>
+            {errors.privacyConsent && <small id="lead-consent-error" className="consultation-field-error">{errors.privacyConsent}</small>}
+
+            <div className="consultation-consent consent-row consultation-sms">
+              <label className="consultation-consent-check" htmlFor="lead-sms-consent">
+                <input
+                  id="lead-sms-consent"
+                  name="smsConsent"
+                  type="checkbox"
+                  checked={formData.smsConsent}
+                  onChange={handleFieldChange}
+                  aria-describedby="lead-sms-info"
+                />
+                <span>[선택] 창업 자료 및 가맹 혜택 문자 받기</span>
+              </label>
+              <button
+                className="consultation-privacy-link"
+                type="button"
+                aria-expanded={showSmsDetails}
+                aria-controls="lead-sms-details"
+                aria-label={showSmsDetails ? '광고성 문자 수신 동의 내용 접기' : '광고성 문자 수신 동의 내용 보기'}
+                onClick={() => setShowSmsDetails(current => !current)}
+              >
+                {showSmsDetails ? '접기' : '보기'}
+              </button>
+            </div>
             <p id="lead-sms-info">
-              주식회사 주완푸드가 닭장수후라이드 창업 자료와 가맹 혜택을 문자로 보냅니다. 휴대전화번호는 이 목적으로 <strong>동의일부터 30일간</strong> 보유하고 이용하며 철회 시 즉시 중단합니다.
-              <br />
-              동의하지 않아도 상담을 신청할 수 있습니다.
-              <br />
-              수신 동의 철회 1588-2287
+              창업 비용과 매장 운영 사례 등을 <strong>30일간 광고성 문자</strong>로 받아보실 수 있습니다.
+            </p>
+            <p id="lead-sms-details" hidden={!showSmsDetails}>
+              주식회사 주완푸드는 창업 자료 및 가맹 혜택 안내를 위해 휴대전화번호를 동의일부터 30일간 보유하고 이용합니다.
+              동의하지 않아도 상담을 신청할 수 있습니다. 1588-2287로 동의를 철회하면 즉시 문자 안내를 중단합니다.
             </p>
           </div>
 

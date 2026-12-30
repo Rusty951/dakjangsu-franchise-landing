@@ -1131,19 +1131,43 @@
   }
 }
 
-.consultation-consent.consultation-sms {
-  display: block;
-  padding-top: 0;
+.consent-options .consent-all {
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #dfd4c8;
 }
 
-.consultation-sms p {
-  margin: 6px 0 0 32px;
+.consent-all strong {
+  font-size: 16px;
+}
+
+.consent-options .consultation-consent.consent-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+}
+
+.consultation-form-card .consent-options .consent-row .consultation-privacy-link {
+  width: 44px;
+  padding: 0;
+  text-align: center;
+}
+
+.consent-options p {
+  margin: 0 0 0 30px;
   font-size: 14px;
   line-height: 1.55;
+  word-break: keep-all;
   color: #584a41;
-  font-weight: 400;
 }
 
-.consultation-sms strong {
-  white-space: nowrap;
+.consent-options #lead-sms-details {
+  margin-top: 8px;
+  padding: 12px;
+  background: #f6efe6;
+  border-radius: 6px;
+}
+
+.consent-row .consultation-consent-check span {
+  text-wrap: balance;
 }
